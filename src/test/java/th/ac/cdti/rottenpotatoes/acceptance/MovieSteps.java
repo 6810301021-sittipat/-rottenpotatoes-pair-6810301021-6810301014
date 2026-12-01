@@ -45,4 +45,28 @@ public class MovieSteps {
   public void shouldSeeNoMovies() {
     assertThat(shown).isEmpty();
   }
+
+
+  @Given("the catalog is empty")
+  public void theCatalogIsEmpty() {
+    movies.clear();
+  }
+
+  @Then("I should see the titles {string} in that order")
+  public void shouldSeeTheTitlesInThatOrder(String titles) {
+    assertThat(shown).containsExactly(titles.split(", "));
+  }
+
+  @When("I sort movies newest first")
+  public void sortMoviesNewestFirst() {
+    shown = new MovieCatalog(movies).newestFirst(movies.size()).stream()
+            .map(Movie::title)
+            .toList();
+  }
+
+  @When("I sort movies alphabetically")
+  public void sortMoviesAlphabetically() {
+    shown = new MovieCatalog(movies).titlesSorted();
+  }
+
 }
