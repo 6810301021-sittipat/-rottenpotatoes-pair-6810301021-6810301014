@@ -36,7 +36,8 @@ public final class ReleasePolicy {
    *
    * @param releaseDate the release date of the movie
    * TODO 1.3: @param rating, may it be null and what does null mean
-   * TODO 1.4: @return, when the movie satisfies the policy
+   * @return true if and only if {@code rating} is present or no rating is required on
+   *     {@code releaseDate}
    * TODO 1.5: @throws, which argument is rejected and with which exception
    */
   public static boolean isAllowed(LocalDate releaseDate, Rating rating) {
