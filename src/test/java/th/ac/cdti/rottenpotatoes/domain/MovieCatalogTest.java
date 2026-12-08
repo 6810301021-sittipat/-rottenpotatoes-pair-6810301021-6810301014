@@ -3,6 +3,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 class MovieCatalogTest {
     private final MovieCatalog catalog = new MovieCatalog(List.of(
             new Movie("Aladdin", Rating.G, "", LocalDate.of(1992, 11, 25)),
@@ -29,5 +31,21 @@ class MovieCatalogTest {
     }
     @Test void findByTitleIsEmptyWhenMissing() {
         assertThat(catalog.findByTitle("Nope")).isEmpty();
+    }
+    @Test
+    void rejectsDuplicateTitlesIgnoringCase() {
+        List<Movie> twice = List.of(
+                new Movie("Aladdin", Rating.G, "", LocalDate.of(1992, 11, 25)),
+                new Movie("ALADDIN", Rating.G, "", LocalDate.of(2019, 5, 24)));
+        assertThatThrownBy(() -> new MovieCatalog(twice))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("duplicate title: ALADDIN");
+
+        List<Movie> twiceAsFindByTitleSeesIt = List.of(
+                new Movie("\u0130nception", Rating.PG13, "", LocalDate.of(2010, 7, 16)), // dotted capital I
+                new Movie("inception", Rating.PG13, "", LocalDate.of(2010, 7, 16)));
+        assertThatThrownBy(() -> new MovieCatalog(twiceAsFindByTitleSeesIt))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("duplicate title: inception");
     }
 }
