@@ -3,6 +3,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 class MovieTest {
     @Test
@@ -67,5 +70,25 @@ class MovieTest {
         );
 
         assertThat(movie.description()).isEmpty();
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "1929-12-31 | java.lang.IllegalArgumentException: release year must be 1930 or later",
+            "1930-01-01 | null",
+            "1930-12-31 | null"
+    })
+    void validatesReleaseDate(LocalDate releaseDate, String expectedMessage) {
+        Throwable thrown = catchThrowable(() ->
+                new Movie("Test Movie", Rating.G, "", releaseDate)
+        );
+
+        if (expectedMessage.equals("null")) {
+            assertThat(thrown).isNull();
+        } else {
+            assertThat(thrown)
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("release year must be 1930 or later");
+        }
     }
 }
