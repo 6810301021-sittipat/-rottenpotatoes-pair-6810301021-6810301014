@@ -1,34 +1,76 @@
+
 package th.ac.cdti.rottenpotatoes.domain;
+
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.Comparator;
+import java.util.Set;
+import java.util.TreeSet;
 
+/**
+ * Read-only view over a list of movies, with the queries the web pages will need.
+ *
+ * <p>Abstraction function: AF(movies) = the set of movies in the catalog,
+ * in the order given.
+ *
+ * <p>Rep invariant: movies is non-null, contains no null, and no two movies
+ * share a title ignoring case.
+ */
 public final class MovieCatalog {
+
     private final List<Movie> movies;
 
+    /**
+     * Keeps an immutable copy.
+     *
+     * @param movies the movies to show
+     */
     public MovieCatalog(List<Movie> movies) {
         this.movies = List.copyOf(movies);
+        checkRep();
+    }
+
+    /**
+     * Checks that no two movies have the same title ignoring case.
+     */
+    private void checkRep() {
+        Set<String> seen =
+                new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+
+        for (Movie movie : movies) {
+            if (!seen.add(movie.title())) {
+                throw new IllegalArgumentException(
+                        "duplicate title: " + movie.title());
+            }
+        }
     }
 
     public List<Movie> byRating(Rating rating) {
         return movies.stream()
                 .filter(movie -> movie.rating() == rating)
-                .sorted().toList();   // ใช้ compareTo ของ Movie
+                .sorted()
+                .toList();
     }
 
     public List<String> titlesSorted() {
-        return movies.stream().sorted().map(Movie::title).toList();
+        return movies.stream()
+                .sorted()
+                .map(Movie::title)
+                .toList();
     }
 
     public List<Movie> newestFirst(int limit) {
         return movies.stream()
-                .sorted(Comparator.comparing(Movie::releaseDate).reversed())
-                .limit(limit).toList();
+                .sorted(Comparator.comparing(
+                        Movie::releaseDate).reversed())
+                .limit(limit)
+                .toList();
     }
 
     public Optional<Movie> findByTitle(String title) {
         return movies.stream()
-                .filter(movie -> movie.title().equalsIgnoreCase(title))
+                .filter(movie ->
+                        movie.title().equalsIgnoreCase(title))
                 .findFirst();
     }
 }
