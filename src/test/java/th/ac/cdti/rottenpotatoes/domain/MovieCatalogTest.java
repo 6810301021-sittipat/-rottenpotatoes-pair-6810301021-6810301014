@@ -13,25 +13,35 @@ class MovieCatalogTest {
             new Movie("The Help", Rating.PG13, "", LocalDate.of(2011, 8, 10)),
             new Movie("Chocolat", Rating.PG13, "", LocalDate.of(2000, 8, 5))));
 
-    @Test void byRatingFiltersAndSortsByTitle() {
+    @Test
+    void byRatingFiltersAndSortsByTitle() {
         assertThat(catalog.byRating(Rating.R)).extracting(Movie::title)
                 .containsExactly("The Terminator", "When Harry Met Sally");
     }
-    @Test void titlesSortedIgnoresCase() {
+
+    @Test
+    void titlesSortedIgnoresCase() {
         assertThat(catalog.titlesSorted()).containsExactly("Aladdin", "Chocolat", "The Help",
                 "The Terminator", "When Harry Met Sally");
     }
-    @Test void newestFirstKeepsOnlyTheLimit() {
+
+    @Test
+    void newestFirstKeepsOnlyTheLimit() {
         assertThat(catalog.newestFirst(2)).extracting(Movie::title)
                 .containsExactly("The Help", "Chocolat");
     }
-    @Test void findByTitleIgnoresCase() {
+
+    @Test
+    void findByTitleIgnoresCase() {
         assertThat(catalog.findByTitle("aladdin")).isPresent().get()
                 .extracting(Movie::rating).isEqualTo(Rating.G);
     }
-    @Test void findByTitleIsEmptyWhenMissing() {
+
+    @Test
+    void findByTitleIsEmptyWhenMissing() {
         assertThat(catalog.findByTitle("Nope")).isEmpty();
     }
+
     @Test
     void rejectsDuplicateTitlesIgnoringCase() {
         List<Movie> twice = List.of(
@@ -47,5 +57,22 @@ class MovieCatalogTest {
         assertThatThrownBy(() -> new MovieCatalog(twiceAsFindByTitleSeesIt))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("duplicate title: inception");
+    }
+
+    @Test
+    void findByRatingReturnsMoviesWithThatRating() {
+        List<Movie> result = catalog.findByRating(Rating.R);
+
+        assertThat(result).hasSize(2);
+        assertThat(result)
+                .extracting(Movie::title)
+                .containsExactly("The Terminator", "When Harry Met Sally");
+    }
+
+    @Test
+    void findByRatingWithNullReturnsAllMovies() {
+        List<Movie> result = catalog.findByRating(null);
+
+        assertThat(result).hasSize(5);
     }
 }
