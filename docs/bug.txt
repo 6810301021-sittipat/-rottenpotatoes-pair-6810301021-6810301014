@@ -1,0 +1,9 @@
+[ERROR] Failures: 
+[ERROR]   MovieTest.ratingIsRequiredFrom1Nov1968:55 
+Expecting code to raise a throwable.
+[ERROR]   ReleasePolicyTest.ratingIsRequiredOn1Nov1968:21 [rating required on 1968-11-01] 
+Expecting value to be true but was false
+[ERROR]   ReleasePolicyTest.unratedMovieIsAllowedOnlyBeforeTheBoundary:45 [unrated movie released on 1968-11-01] 
+Expecting value to be false but was true
+[INFO] 
+[ERROR] Tests run: 34, Failures: 3, Errors: 0, Skipped: 0
